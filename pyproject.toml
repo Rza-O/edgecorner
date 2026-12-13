@@ -1,0 +1,9 @@
+[project]
+name = "edgecorner"
+version = "0.1.0"
+description = "Canny edge and Harris corner detection from scratch in NumPy"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pillow"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
