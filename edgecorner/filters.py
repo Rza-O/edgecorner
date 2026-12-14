@@ -17,3 +17,21 @@ def convolve2d(image, kernel):
             patch = padded[r : r + k, c : c + k]
             output[r, c] = np.sum(patch * kernel)
     return output
+
+
+def gaussian_kernel(size, sigma):
+    """Return a size × size Gaussian blur kernel whose weights add up to 1.
+
+    size should be odd so the kernel has a centre; a bigger sigma gives a wider bell
+    and a stronger blur.
+    """
+    x = np.arange(size) - size // 2
+    g = np.exp(-(x**2) / (2 * sigma**2))
+    g = g / g.sum()
+    kernel = np.outer(g, g)
+    return kernel
+
+
+def gaussian_blur(image, size, sigma):
+    kernel = gaussian_kernel(size, sigma)
+    return convolve2d(image, kernel)

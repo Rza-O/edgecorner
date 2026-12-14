@@ -1,5 +1,6 @@
 import numpy as np
 from PIL import Image
+
 from edgecorner.io import load_grayscale
 
 
