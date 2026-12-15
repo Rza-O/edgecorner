@@ -1,6 +1,6 @@
 import numpy as np
 
-from edgecorner.filters import convolve2d, gaussian_kernel
+from edgecorner.filters import convolve2d, gaussian_kernel, sobel
 
 
 def test_convolve_2d_plus_kernel():
@@ -22,3 +22,11 @@ def test_gaussian_kernel_shape_sum_and_centre():
     assert kernel.shape == (5, 5)
     assert np.isclose(kernel.sum(), 1)
     assert kernel[2, 2] == kernel.max()
+
+
+def test_sobel_on_hand_checked_patch():
+    image = np.array([[10, 20, 10], [50, 50, 50], [100, 90, 100]])
+    gx, gy = sobel(image)
+
+    assert gx[1, 1] == 0
+    assert gy[1, 1] == 320

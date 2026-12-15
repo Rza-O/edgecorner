@@ -35,3 +35,19 @@ def gaussian_kernel(size, sigma):
 def gaussian_blur(image, size, sigma):
     kernel = gaussian_kernel(size, sigma)
     return convolve2d(image, kernel)
+
+
+def sobel(image):
+    """Return the Sobel derivatives (gx, gy) of a 2D image, each the same size as the image.
+
+    gx is right minus left, so it is large on vertical edges; gy is bottom minus top,
+    so it is large on horizontal edges. Rows grow downwards, so a positive gy means
+    the image gets brighter going down.
+    """
+    sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+    sobel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]])
+
+    gx = convolve2d(image, sobel_x)
+    gy = convolve2d(image, sobel_y)
+
+    return gx, gy
