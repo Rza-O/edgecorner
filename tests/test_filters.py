@@ -1,6 +1,6 @@
 import numpy as np
 
-from edgecorner.filters import convolve2d, gaussian_kernel, sobel
+from edgecorner.filters import convolve2d, gaussian_kernel, non_max_suppression, sobel
 
 
 def test_convolve_2d_plus_kernel():
@@ -30,3 +30,16 @@ def test_sobel_on_hand_checked_patch():
 
     assert gx[1, 1] == 0
     assert gy[1, 1] == 320
+
+
+def test_non_max_suppression_keeps_only_the_peak():
+    magnitude = np.array(
+        [[10, 10, 10], [60, 70, 60], [150, 160, 150], [80, 90, 80], [20, 20, 20]]
+    )
+    angles = np.full((5,3), 90)
+
+    result = non_max_suppression(magnitude, angles)
+
+    assert result[1,1] == 0
+    assert result[2,1] == 160
+    assert result[3,1] == 0
