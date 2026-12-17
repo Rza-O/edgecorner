@@ -1,6 +1,7 @@
 import numpy as np
 
 from edgecorner.filters import (
+    canny,
     convolve2d,
     gaussian_kernel,
     hysteresis,
@@ -59,3 +60,14 @@ def test_hysteresis_on_hand_checked_row():
     assert result[0, 2]  # 40: weak, touches 85
     assert result[0, 3]  # 20: weak, touches 40 (the chain)
     assert not result[0, 6]  # 30: weak, but no strong pixel in its chain
+
+
+def test_canny_finds_a_vertical_edge():
+    image = np.zeros((20, 20))
+    image[:, 10:] = 200  # left half black, right half white: one edge between 9 and 10
+
+    edges = canny(image, 5, 1, 20, 60)
+
+    assert edges[:, 9:11].any()  # the edge is found on the line
+    assert not edges[:, :8].any()  # nothing in the flat black area
+    assert not edges[:, 12:].any()  # nothing in the flat white area

@@ -138,3 +138,18 @@ def hysteresis(magnitude, low, high):
                 todo.append((nr, nc))
 
     return kept
+
+
+def canny(image, size, sigma, low, high):
+    """Run the full Canny edge detector and return a True/False edge map.
+
+    Steps: Gaussian blur (size, sigma) → Sobel gx, gy → gradient magnitude and angle
+    → non-max suppression → double threshold (low, high) and hysteresis.
+    """
+    blurred = gaussian_blur(image, size, sigma)
+    gx, gy = sobel(blurred)
+    magnitude = np.sqrt(gx**2 + gy**2)
+    angles = np.degrees(np.arctan2(gy, gx))
+    thin = non_max_suppression(magnitude, angles)
+
+    return hysteresis(thin, low, high)
