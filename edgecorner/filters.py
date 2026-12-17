@@ -75,6 +75,16 @@ def angle_to_direction(angle):
 
 
 NMS_OFFSETS = {0: (0, 1), 45: (1, 1), 90: (1, 0), 135: (1, -1)}
+NEIGHBOURS = [
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+    (0, -1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+]
 
 
 def non_max_suppression(magnitude, angles):
@@ -97,3 +107,34 @@ def non_max_suppression(magnitude, angles):
             if magnitude[r, c] >= neighbour_1 and magnitude[r, c] >= neighbour_2:
                 output[r, c] = magnitude[r, c]
     return output
+
+
+def hysteresis(magnitude, low, high):
+    """Return a True/False edge map: strong pixels plus the weak pixels connected to them.
+
+    Pixels >= high are strong and always kept; pixels in [low, high) are weak and kept
+    only if a chain of 8-connected kept pixels links them to a strong pixel. Kept
+    pixels spread outwards from the strong ones through a to-do list (a flood fill).
+    magnitude is normally the output of non_max_suppression.
+    """
+    rows, cols = magnitude.shape
+    strong_edges = magnitude >= high
+    weak_edges = (magnitude >= low) & (magnitude < high)
+
+    kept = strong_edges.copy()
+    todo = list(np.argwhere(kept))
+
+    while todo:
+        r, c = todo.pop()
+        for dr, dc in NEIGHBOURS:
+            nr = r + dr
+            nc = c + dc
+
+            if not (0 <= nr < rows and 0 <= nc < cols):
+                continue
+
+            if weak_edges[nr, nc] and not kept[nr, nc]:
+                kept[nr, nc] = True
+                todo.append((nr, nc))
+
+    return kept

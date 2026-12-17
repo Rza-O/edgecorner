@@ -9,4 +9,3 @@ def load_grayscale(path):
     img = np.asarray(gray).astype(float)
 
     return img
-

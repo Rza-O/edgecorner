@@ -1,6 +1,12 @@
 import numpy as np
 
-from edgecorner.filters import convolve2d, gaussian_kernel, non_max_suppression, sobel
+from edgecorner.filters import (
+    convolve2d,
+    gaussian_kernel,
+    hysteresis,
+    non_max_suppression,
+    sobel,
+)
 
 
 def test_convolve_2d_plus_kernel():
@@ -36,10 +42,20 @@ def test_non_max_suppression_keeps_only_the_peak():
     magnitude = np.array(
         [[10, 10, 10], [60, 70, 60], [150, 160, 150], [80, 90, 80], [20, 20, 20]]
     )
-    angles = np.full((5,3), 90)
+    angles = np.full((5, 3), 90)
 
     result = non_max_suppression(magnitude, angles)
 
-    assert result[1,1] == 0
-    assert result[2,1] == 160
-    assert result[3,1] == 0
+    assert result[1, 1] == 0
+    assert result[2, 1] == 160
+    assert result[3, 1] == 0
+
+
+def test_hysteresis_on_hand_checked_row():
+    row = np.array([[0, 85, 40, 20, 0, 0, 30, 0]])
+    result = hysteresis(row, 20, 60)
+
+    assert result[0, 1]  # 85: strong
+    assert result[0, 2]  # 40: weak, touches 85
+    assert result[0, 3]  # 20: weak, touches 40 (the chain)
+    assert not result[0, 6]  # 30: weak, but no strong pixel in its chain
